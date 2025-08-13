@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Accept me as mod?</title>
+<style>
+  body {
+    background-color: black;
+    color: white;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    padding: 100px 20px;
+    margin: 0;
+    overflow-x: hidden;
+    transition: background-color 0.5s ease;
+  }
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+  }
+  button {
+    font-size: 20px;
+    padding: 15px 30px;
+    margin: 0 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  button.yes {
+    background-color: #2ecc71;
+    color: white;
+  }
+  button.yes:hover {
+    background-color: #27ae60;
+  }
+  button.no {
+    background-color: #e74c3c;
+    color: white;
+  }
+  button.no:hover {
+    background-color: #c0392b;
+  }
+  #scare-container {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: black;
+    z-index: 9999;
+  }
+  #scare-container iframe {
+    width: 100%;
+    height: 100%;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0); }
+    20%, 60% { transform: translate(-10px, 0); }
+    40%, 80% { transform: translate(10px, 0); }
+  }
+  .shake {
+    animation: shake 0.7s;
+  }
+  #flash {
+    position: fixed;
+    top:0; left:0;
+    width: 100vw;
+    height: 100vh;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10000;
+    transition: opacity 0.15s ease;
+  }
+</style>
+</head>
+<body>
+
+<h1>Do you accept me (<span style="color:#ff4500;">ps_hemo</span>) as a mod?</h1>
+<button class="yes">Yes</button>
+<button class="no">No</button>
+
+<div id="scare-container"></div>
+<div id="flash"></div>
+
+<audio id="ambient" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/08/16/audio_76c35c0d45.mp3?filename=dark-ambient-10997.mp3" type="audio/mpeg" />
+</audio>
+
+<audio id="happy">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/28/audio_425ea36229.mp3?filename=happy-ukulele-13701.mp3" type="audio/mpeg" />
+</audio>
+
+<script>
+  const yesBtn = document.querySelector('button.yes');
+  const noBtn = document.querySelector('button.no');
+  const scareContainer = document.getElementById('scare-container');
+  const ambient = document.getElementById('ambient');
+  const happy = document.getElementById('happy');
+  const heading = document.querySelector('h1');
+  const flash = document.getElementById('flash');
+
+  let scareTimeout;
+
+  yesBtn.addEventListener('click', () => {
+    clearTimeout(scareTimeout);
+    ambient.pause();
+    happy.currentTime = 0;
+    happy.play();
+    scareContainer.style.display = 'none';
+    scareContainer.innerHTML = '';
+    heading.textContent = 'Thank you! You accepted ps_hemo as a mod!';
+    document.body.style.backgroundColor = '#27ae60';
+    document.body.style.overflow = 'auto';
+
+    // Redirect after 2 seconds so the user hears some happy tune
+    setTimeout(() => {
+      // Change this URL to wherever you want to send the user:
+      window.location.href = 'https://example.com/mod-accepted.html';
+    }, 2000);
+  });
+
+  noBtn.addEventListener('click', () => {
+    clearTimeout(scareTimeout);
+    happy.pause();
+    heading.textContent = 'You chose NO... Brace yourself...';
+    document.body.style.backgroundColor = 'black';
+    ambient.currentTime = 0;
+    ambient.play();
+    document.body.style.overflow = 'hidden';
+
+    scareTimeout = setTimeout(() => {
+      ambient.pause();
+      showJumpScare();
+    }, 3000);
+  });
+
+  function showJumpScare() {
+    scareContainer.style.display = 'block';
+    scareContainer.innerHTML = `
+      <iframe 
+        src="https://www.youtube.com/embed/qsJkFb7UW_g?autoplay=1&controls=0&rel=0&modestbranding=1&playsinline=1" 
+        frameborder="0" 
+        allow="autoplay; encrypted-media" 
+        allowfullscreen
+        allow="autoplay"
+      ></iframe>
+    `;
+
+    flash.style.opacity = '1';
+    document.body.classList.add('shake');
+
+    setTimeout(() => {
+      flash.style.opacity = '0';
+      document.body.classList.remove('shake');
+    }, 150);
+  }
+</script>
+
+</body>
+</html>
